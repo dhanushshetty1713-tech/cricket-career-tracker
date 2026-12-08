@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Career Tracker</title>
+<style>
+:root{--bg:#081426;--panel:#132640;--gold:#f4c45e;--muted:#afbed1;--line:#304663}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#10213a;border-bottom:2px solid var(--gold)}
+header h1{margin:0;color:var(--gold);font-size:24px}header p{color:var(--muted);margin-bottom:0}
+nav{display:flex;gap:7px;padding:12px;background:#0c1b30;overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;padding:11px;border:1px solid var(--line);border-radius:9px;background:#172c47;color:white;cursor:pointer}
+nav button.active,nav button:hover{background:var(--gold);color:#10213a}
+main{max-width:1050px;margin:22px auto;padding:0 14px 35px}.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.stat{font-size:30px;color:var(--gold);font-weight:bold;margin-top:8px}.small{color:var(--muted);font-size:13px}
+h2{font-size:19px;margin-top:0}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #38516e;background:#09182b;color:white;font-size:15px}
+textarea{min-height:75px}button.action{background:var(--gold);color:#10213a;border:0;padding:12px 17px;border-radius:8px;font-weight:bold;cursor:pointer;margin:10px 5px 0 0}
+button.secondary{background:#29415f;color:white}button.danger{background:#9e3946;color:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.record{background:#0c1b30;border:1px solid var(--line);padding:13px;border-radius:10px;margin:10px 0}
+.record strong{color:var(--gold)}.empty{color:var(--muted);text-align:center;padding:18px}
+a{color:var(--gold)}.notice{color:var(--muted);font-size:13px;line-height:1.5}
+footer{text-align:center;color:#91a3ba;padding:25px;font-size:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><h1>🏏 CRICKET CAREER TRACKER</h1><p>Track your matches. Improve your game. Build your future.</p></header>
+<nav>
+<button class="active" data-page="dashboard">🏠 Home</button>
+<button data-page="profile">👤 Profile</button>
+<button data-page="matches">📝 Matches</button>
+<button data-page="performance">📊 Performance</button>
+<button data-page="achievements">🏆 Achievements</button>
+<button data-page="learning">🎯 Learning</button>
+<button data-page="trials">📍 Trials</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Welcome, Cricketer! 🏏</h2><p class="small">Your cricket journey starts here.</p>
+<div class="grid">
+<div class="card"><div class="small">MATCHES</div><div class="stat" id="dMatches">0</div></div>
+<div class="card"><div class="small">TOTAL RUNS</div><div class="stat" id="dRuns">0</div></div>
+<div class="card"><div class="small">WICKETS</div><div class="stat" id="dWickets">0</div></div>
+<div class="card"><div class="small">HIGHEST SCORE</div><div class="stat" id="dHighest">0</div></div>
+</div>
+<div class="card"><h2>Player Overview</h2><div id="overview" class="small">Add your profile to get started.</div></div>
+<div class="card"><h2>Recent Matches</h2><div id="recent" class="empty">No matches added yet.</div></div>
+<button class="action" onclick="showPage('matches')">+ Add Match</button>
+<button class="action secondary" onclick="showPage('profile')">Edit Profile</button>
+</section>
+<section id="profile" class="page">
+<h2>👤 Player Profile</h2><p class="small">Create your personal cricket profile.</p>
+<div class="card">
+<label>Player Name</label><input id="pName" placeholder="Enter your name">
+<div class="row"><div><label>Age</label><input id="pAge" type="number" min="1" max="99"></div><div><label>Jersey Number</label><input id="pJersey" type="number" min="0"></div></div>
+<label>Player Role</label><select id="pRole"><option>All-rounder</option><option>Batter</option><option>Bowler</option><option>Wicketkeeper</option></select>
+<label>Batting Style</label><select id="pBat"><option>Right-hand bat</option><option>Left-hand bat</option></select>
+<label>Bowling Style</label><select id="pBowl"><option>Right-arm fast</option><option>Left-arm fast</option><option>Right-arm spin</option><option>Left-arm spin</option><option>Not applicable</option></select>
+<button class="action" onclick="saveProfile()">Save Profile</button>
+</div></section>
+<section id="matches" class="page">
+<h2>📝 Add Match Record</h2><div class="card">
+<label>Opponent / Team</label><input id="opponent" placeholder="Opponent team name">
+<label>Match Date</label><input id="matchDate" type="date">
+<div class="row">
+<div><label>Runs Scored</label><input id="runs" type="number" min="0" value="0"></div>
+<div><label>Balls Faced</label><input id="balls" type="number" min="0" value="0"></div>
+<div><label>Wickets Taken</label><input id="wickets" type="number" min="0" value="0"></div>
+<div><label>Overs Bowled</label><input id="overs" type="number" min="0" step="0.1" value="0"></div>
+<div><label>Runs Conceded</label><input id="conceded" type="number" min="0" value="0"></div>
+<div><label>Season</label><input id="season" placeholder="e.g. 2026"></div>
+</div>
+<label>Match Notes</label><textarea id="notes" placeholder="Write about your performance"></textarea>
+<button class="action" onclick="addMatch()">Save Match</button>
+</div>
+<div class="card"><h2>Match History</h2><div id="matchHistory" class="empty">No matches recorded yet.</div></div>
+</section>
+<section id="performance" class="page">
+<h2>📊 Performance Analytics</h2>
+<div class="grid">
+<div class="card"><div class="small">RUNS PER MATCH</div><div class="stat" id="average">0</div></div>
+<div class="card"><div class="small">STRIKE RATE</div><div class="stat" id="strikeRate">0</div></div>
+<div class="card"><div class="small">BOWLING ECONOMY</div><div class="stat" id="economy">0</div></div>
+<div class="card"><div class="small">BALLS FACED</div><div class="stat" id="totalBalls">0</div></div>
+</div>
+<div class="card"><h2>Performance Summary</h2><div id="summary" class="small">Add match records to see your statistics.</div></div>
+<p class="notice">Runs per match is total runs divided by matches recorded. Official batting average requires dismissal information, which this version does not collect.</p>
+</section>
+<section id="achievements" class="page">
+<h2>🏆 Your Achievements</h2>
+<div class="card"><h2>Milestones</h2><div id="milestones" class="small">Play matches to unlock milestones.</div></div>
+<div class="card"><h2>Personal Bests</h2><div id="bests" class="small">Your best performances will appear here.</div></div>
+</section>
+<section id="learning" class="page"><h2>🎯 Cricket Learning Centre</h2>
+<div class="card"><h2>🏏 Batting Skills</h2><p class="notice">Learn stance, balance, footwork, timing and shot selection. Practise your technique with a coach.</p><a href="https://www.youtube.com/results?search_query=cricket+batting+technique+for+beginners" target="_blank" rel="noopener">Watch batting lessons ↗</a></div>
+<div class="card"><h2>🎯 Bowling Skills</h2><p class="notice">Improve your run-up, bowling action, accuracy, line and length.</p><a href="https://www.youtube.com/results?search_query=cricket+bowling+technique+for+beginners" target="_blank" rel="noopener">Watch bowling lessons ↗</a></div>
+<div class="card"><h2>🧤 Fielding Skills</h2><p class="notice">Practise catching, throwing accuracy, ground fielding and teamwork.</p><a href="https://www.youtube.com/results?search_query=cricket+fielding+drills+for+beginners" target="_blank" rel="noopener">Watch fielding lessons ↗</a></div>
+<div class="card"><h2>🧠 Pressure Handling</h2><p class="notice">Take a calm breath, focus on one ball at a time, communicate with teammates and follow your match plan.</p><a href="https://www.youtube.com/results?search_query=cricket+mental+skills+pressure+handling" target="_blank" rel="noopener">Learn pressure-handling skills ↗</a></div>
+</section>
+<section id="trials" class="page"><h2>📍 Cricket Trials & Opportunities</h2>
+<div class="card"><p class="notice">Search for junior cricket academies and trial announcements. Confirm the organiser, age group, date, venue and eligibility with a parent or guardian. Results are not verified live trial listings.</p>
+<label>Search city or area</label><input id="trialLocation" placeholder="Enter your city or area">
+<button class="action" onclick="searchTrials()">Find Cricket Trials</button><div id="trialResults" class="small"></div>
+</div>
+<div class="card"><h2>Find Cricket Academies</h2><a href="https://www.google.com/maps/search/cricket+academies+near+me/" target="_blank" rel="noopener">Explore academies on Google Maps ↗</a></div>
+</section>
+<div class="card"><h2>💾 Your Data</h2><p class="notice">Your profile and match records are saved in this browser on this device. Download a backup regularly.</p>
+<button class="action" onclick="exportData()">Download Backup</button><button class="action secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+</main>
+<footer>🏏 CRICKET CAREER TRACKER • Every great journey starts with one match.</footer>
+<script>
+"use strict";
+const KEY="cricketCareerTrackerDataV1";
+let data={profile:{},matches:[]};
+function loadData(){
+ try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);data.profile=p.profile||{};data.matches=Array.isArray(p.matches)?p.matches:[];}}
+ catch(e){console.error("Load error",e);}
+}
+function saveData(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert("Could not save data in this browser.");}}
+function showPage(id){
+ const target=document.getElementById(id);if(!target)return;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ target.classList.add("active");
+ document.querySelectorAll("nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ window.scrollTo({top:0,behavior:"smooth"});render();
+}
+document.querySelectorAll("nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function val(id){return document.getElementById(id).value.trim();}
+function num(id){const n=Number(document.getElementById(id).value);return Number.isFinite(n)?n:0;}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function saveProfile(){
+ const name=val("pName"),age=num("pAge");
+ if(!name){alert("Please enter the player name.");return;}
+ if(age<1||age>99){alert("Please enter a valid age.");return;}
+ data.profile={name,age,jersey:num("pJersey"),role:val("pRole"),bat:val("pBat"),bowl:val("pBowl")};
+ saveData();render();alert("Player profile saved!");
+}
+function fillProfile(){
+ const p=data.profile;if(!p.name)return;
+ document.getElementById("pName").value=p.name||"";
+ document.getElementById("pAge").value=p.age||"";
+ document.getElementById("pJersey").value=p.jersey??"";
+ document.getElementById("pRole").value=p.role||"All-rounder";
+ document.getElementById("pBat").value=p.bat||"Right-hand bat";
+ document.getElementById("pBowl").value=p.bowl||"Right-arm fast";
+}
+function addMatch(){
+ const opponent=val("opponent");
+ if(!opponent){alert("Please enter the opponent team.");return;}
+ const fields=["runs","balls","wickets","overs","conceded"];
+ if(fields.some(id=>num(id)<0)){alert("Match numbers cannot be negative.");return;}
+ const overs=num("overs");
+ if(!Number.isFinite(overs)||Math.round((overs%1)*10)>5){alert("For overs, enter completed overs and balls (for example 4.2).");return;}
+ data.matches.push({
+  id:Date.now(),opponent,date:val("matchDate")||new Date().toISOString().slice(0,10),
+  runs:num("runs"),balls:num("balls"),wickets:num("wickets"),overs,
+  conceded:num("conceded"),season:val("season"),notes:val("notes")
+ });
+ saveData();
+ ["opponent","matchDate","season","notes"].forEach(id=>document.getElementById(id).value="");
+ ["runs","balls","wickets","overs","conceded"].forEach(id=>document.getElementById(id).value="0");
+ render();alert("Match saved successfully!");
+}
+function deleteMatch(id){
+ if(!confirm("Delete this match record?"))return;
+ data.matches=data.matches.filter(m=>m.id!==id);saveData();render();
+}
+function totals(){
+ const ms=data.matches;
+ return ms.reduce((t,m)=>{
+  t.runs+=Number(m.runs)||0;t.balls+=Number(m.balls)||0;
+  t.wickets+=Number(m.wickets)||0;t.conceded+=Number(m.conceded)||0;
+  t.overs+=Number(m.overs)||0;t.highest=Math.max(t.highest,Number(m.runs)||0);
+  return t;
+ },{runs:0,balls:0,wickets:0,conceded:0,overs:0,highest:0});
+}
+function matchHTML(m){
+ return `<div class="record"><strong>${esc(m.opponent)}</strong> <span class="small">${esc(m.date)}</span><br>
+ ${m.runs} runs from ${m.balls} balls • ${m.wickets} wickets • ${m.overs} overs<br>
+ <span class="small">${esc(m.season||"")}${m.notes?" • "+esc(m.notes):""}</span><br>
+ <button class="action danger" onclick="deleteMatch(${Number(m.id)})">Delete</button></div>`;
+}
+function render(){
+ const t=totals(),ms=data.matches,p=data.profile;
+ document.getElementById("dMatches").textContent=ms.length;
+ document.getElementById("dRuns").textContent=t.runs;
+ document.getElementById("dWickets").textContent=t.wickets;
+ document.getElementById("dHighest").textContent=t.highest;
+ document.getElementById("overview").innerHTML=p.name?
+ `<strong>${esc(p.name)}</strong> • Age ${esc(p.age)} • Jersey ${esc(p.jersey)}<br>${esc(p.role)}<br>${esc(p.bat)} • ${esc(p.bowl)}`:
+ "Add your profile to get started.";
+ const sorted=[...ms].reverse();
+ document.getElementById("recent").innerHTML=sorted.length?sorted.slice(0,3).map(matchHTML).join(""):'<div class="empty">No matches added yet.</div>';
+ document.getElementById("matchHistory").innerHTML=sorted.length?sorted.map(matchHTML).join(""):'<div class="empty">No matches recorded yet.</div>';
+ document.getElementById("average").textContent=ms.length?(t.runs/ms.length).toFixed(2):"0";
+ document.getElementById("strikeRate").textContent=t.balls?(t.runs/t.balls*100).toFixed(2):"0";
+ const totalBalls=Math.round(t.overs)*6+Math.round((t.overs%1)*10);
+ document.getElementById("totalBalls").textContent=t.balls;
+ document.getElementById("economy").textContent=t.overs?(t.conceded/t.overs).toFixed(2):"0";
+ document.getElementById("summary").textContent=ms.length?
+ `You have recorded ${ms.length} matches, scored ${t.runs} runs and taken ${t.wickets} wickets. Your highest score is ${t.highest}.`:
+ "Add match records to see your statistics.";
+ const milestones=[];
+ if(t.runs>=50)milestones.push("50 career runs");
+ if(t.runs>=100)milestones.push("100 career runs");
+ if(t.runs>=500)milestones.push("500 career runs");
+ if(t.wickets>=5)milestones.push("5 career wickets");
+ if(t.wickets>=10)milestones.push("10 career wickets");
+ if(t.highest>=50)milestones.push("Half-century match score");
+ if(t.highest>=100)milestones.push("Century match score");
+ if(ms.length>=10)milestones.push("10 matches recorded");
+ document.getElementById("milestones").innerHTML=milestones.length?milestones.map(x=>"🏅 "+esc(x)).join("<br>"):"Keep playing to unlock your first milestone!";
+ const bestW=ms.reduce((a,m)=>Math.max(a,Number(m.wickets)||0),0);
+ document.getElementById("bests").innerHTML=`Highest score: <strong>${t.highest}</strong><br>Most wickets in a match: <strong>${bestW}</strong>`;
+ fillProfile();
+}
+function searchTrials(){
+ const loc=val("trialLocation");if(!loc){alert("Enter a city or area first.");return;}
+ const q=encodeURIComponent("junior cricket trials "+loc);
+ document.getElementById("trialResults").innerHTML=`Search results for ${esc(loc)}:<br><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">Search junior cricket trials ↗</a><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/cricket+academies+in+${encodeURIComponent(loc)}">Find cricket academies ↗</a>`;
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="cricket-career-backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result);
+   if(!obj||!Array.isArray(obj.matches)||typeof obj.profile!=="object")throw new Error("Invalid backup");
+   data={profile:obj.profile||{},matches:obj.matches};saveData();render();alert("Backup restored!");
+  }catch(e){alert("This backup file is not valid.");}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+loadData();render();
+</script>
+</body>
+  </html>
+  
