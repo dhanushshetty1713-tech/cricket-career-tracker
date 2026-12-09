@@ -32,7 +32,169 @@ button.secondary{background:#29415f;color:white}button.danger{background:#9e3946
 a{color:var(--gold)}.notice{color:var(--muted);font-size:13px;line-height:1.5}
 footer{text-align:center;color:#91a3ba;padding:25px;font-size:12px}
 @media(max-width:520px){.row{grid-template-columns:1fr}header h1{font-size:20px}}
-</style>
+/* PROFESSIONAL CRICKET TRACKER DESIGN */
+:root {
+  --bg: #07111f;
+  --panel: #12243b;
+  --gold: #f5c451;
+  --muted: #b8c6d9;
+  --line: #2b4563;
+}
+
+body {
+  background: linear-gradient(135deg, #07111f, #10243b);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  padding: 32px 20px;
+  background: linear-gradient(120deg, #10233d, #1b3857);
+  border-bottom: 3px solid var(--gold);
+}
+
+header h1 {
+  font-size: clamp(23px, 4vw, 34px);
+  letter-spacing: 1px;
+}
+
+header p {
+  font-size: 15px;
+}
+
+nav {
+  padding: 14px;
+  gap: 10px;
+  background: #091728;
+  border-bottom: 1px solid var(--line);
+}
+
+nav button {
+  padding: 12px 17px;
+  border-radius: 25px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+nav button.active,
+nav button:hover {
+  background: linear-gradient(120deg, #f5c451, #ffe29a);
+  color: #10213a;
+  border-color: var(--gold);
+}
+
+main {
+  max-width: 1100px;
+  padding: 24px 16px 45px;
+}
+
+.card {
+  background: linear-gradient(145deg, #162d49, #102239);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+.grid {
+  gap: 16px;
+}
+
+.stat {
+  font-size: clamp(27px, 5vw, 36px);
+  color: var(--gold);
+}
+
+h2 {
+  color: #ffffff;
+  font-size: 21px;
+}
+
+label {
+  font-weight: bold;
+}
+
+input, select, textarea {
+  border-radius: 11px;
+  border: 1px solid #405a79;
+  padding: 14px;
+  background: #09182b;
+  transition: 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  border-color: var(--gold);
+}
+
+button.action {
+  padding: 13px 20px;
+  border-radius: 11px;
+  transition: 0.2s;
+}
+
+button.action:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.record {
+  border-radius: 13px;
+  padding: 17px;
+  line-height: 1.8;
+}
+
+a {
+  font-weight: bold;
+}
+
+.page {
+  animation: appear 0.25s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 25px 15px;
+  }
+
+  nav {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  nav button {
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+
+  main {
+    padding: 18px 12px 35px;
+  }
+
+  .card {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  button.action {
+    max-width: 100%;
+  }
+}</style>
 </head>
 <body>
 <header><h1>🏏 CRICKET CAREER TRACKER</h1><p>Track your matches. Improve your game. Build your future.</p></header>
