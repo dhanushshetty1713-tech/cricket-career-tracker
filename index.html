@@ -393,8 +393,26 @@ Player 3"></textarea>
 <script>
 "use strict";
 const KEY="cricketCareerTrackerDataV1";
-let data={profile:{},matches:[]};
+let data={profile:{},matches:[],teams:[],tournaments:[],innings:[]};
 function loadData(){
+  try{
+    const s=localStorage.getItem(KEY);
+    if(s){
+      const p=JSON.parse(s);
+      data={
+        ...data,
+        ...p,
+        profile:p.profile||{},
+        matches:Array.isArray(p.matches)?p.matches:[],
+        teams:Array.isArray(p.teams)?p.teams:[],
+        tournaments:Array.isArray(p.tournaments)?p.tournaments:[],
+        innings:Array.isArray(p.innings)?p.innings:[]
+      };
+    }
+  }catch(e){
+    console.error("Load error",e);
+  }
+}
  try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);data.profile=p.profile||{};data.matches=Array.isArray(p.matches)?p.matches:[];}}
  catch(e){console.error("Load error",e);}
 }
@@ -496,7 +514,113 @@ function render(){
  document.getElementById("bests").innerHTML=`Highest score: <strong>${t.highest}</strong><br>Most wickets in a match: <strong>${bestW}</strong>`;
  fillProfile();
 }
-function searchTrials(){
+// NEW CRICKET CAREER TRACKER FEATURES
+
+function prepareNewData(){
+  if(!Array.isArray(data.teams)) data.teams=[];
+  if(!Array.isArray(data.tournaments)) data.tournaments=[];
+  if(!Array.isArray(data.innings)) data.innings=[];
+}
+
+function addTeam(){
+  prepareNewData();
+
+  const name=document.getElementById("teamName").value.trim();
+  const captain=document.getElementById("teamCaptain").value.trim();
+  const players=document.getElementById("teamPlayers").value
+    .split("\n").map(p=>p.trim()).filter(Boolean);
+
+  if(!name){alert("Enter a team name");return;}
+
+  data.teams.push({name,captain,players});
+  saveData();
+  renderTeams();
+  alert("Team created!");
+}
+
+function renderTeams(){
+  prepareNewData();
+  document.getElementById("teamList").innerHTML=
+    data.teams.length
+    ? data.teams.map(t=>`<div class="card"><b>${t.name}</b><p>Captain: ${t.captain||"Not set"}</p><p>${t.players.join(", ")}</p></div>`).join("")
+    : "No teams created yet.";
+}
+
+function addTournament(){
+  prepareNewData();
+
+  const name=document.getElementById("tournamentName").value.trim();
+  const format=document.getElementById("tournamentFormat").value;
+  const teams=Number(document.getElementById("tournamentTeams").value);
+
+  if(!name||teams<2){alert("Enter a name and at least 2 teams");return;}
+
+  data.tournaments.push({name,format,teams});
+  saveData();
+  renderTournaments();
+  alert("Tournament created!");
+}
+
+function renderTournaments(){
+  prepareNewData();
+  document.getElementById("tournamentList").innerHTML=
+    data.tournaments.length
+    ? data.tournaments.map(t=>`<div class="card"><b>${t.name}</b><p>${t.format} • ${t.teams} teams</p></div>`).join("")
+    : "No tournaments created yet.";
+}
+
+// LIVE SCORER
+let live={runs:0,wickets:0,balls:0,totalOvers:0};
+
+function startScoring(){
+  const overs=Number(document.getElementById("totalOvers").value);
+  if(!overs||overs<1){alert("Enter valid overs");return;}
+
+  live={runs:0,wickets:0,balls:0,totalOvers:overs};
+  updateLiveScore();
+}
+
+function addRuns(runs){
+  if(!live.totalOvers||live.balls>=live.totalOvers*6)return;
+  live.runs+=runs;
+  live.balls++;
+  updateLiveScore();
+}
+
+function addWicket(){
+  if(!live.totalOvers||live.balls>=live.totalOvers*6)return;
+  live.wickets++;
+  live.balls++;
+  updateLiveScore();
+}
+
+function addBall(){
+  if(!live.totalOvers||live.balls>=live.totalOvers*6)return;
+  live.balls++;
+  updateLiveScore();
+}
+
+function updateLiveScore(){
+  document.getElementById("liveScore").textContent=
+    live.runs+"/"+live.wickets;
+
+  document.getElementById("liveOvers").textContent=
+    Math.floor(live.balls/6)+"."+(live.balls%6);
+
+  prepareNewData();
+  live.batting=document.getElementById("battingTeam").value;
+  live.bowling=document.getElementById("bowlingTeam").value;
+
+  if(data.innings.length===0)data.innings.push({});
+  data.innings[0]={...live};
+  saveData();
+}
+
+// LEADERBOARD
+function renderLeaderboard(){
+  document.getElementById("leaderboardList").innerHTML=
+    "Add and record match statistics to build your player leaderboard.";
+}function searchTrials(){
  const loc=val("trialLocation");if(!loc){alert("Enter a city or area first.");return;}
  const q=encodeURIComponent("junior cricket trials "+loc);
  document.getElementById("trialResults").innerHTML=`Search results for ${esc(loc)}:<br><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">Search junior cricket trials ↗</a><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/cricket+academies+in+${encodeURIComponent(loc)}">Find cricket academies ↗</a>`;
@@ -519,7 +643,11 @@ function importData(event){
  };
  reader.readAsText(file);
 }
-loadData();render();
+loadData();
+render();
+renderTeams();
+renderTournaments();
+renderLeaderboard();
 </script>
 </body>
   </html>
