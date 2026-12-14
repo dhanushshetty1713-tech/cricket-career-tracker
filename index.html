@@ -205,7 +205,10 @@ a {
 <button data-page="performance">📊 Performance</button>
 <button data-page="achievements">🏆 Achievements</button>
 <button data-page="learning">🎯 Learning</button>
-<button data-page="trials">📍 Trials</button><button data-page="contact">✉️ Contact</button>
+<button data-page="trials">📍 Trials</button><button data-page="contact">✉️ Contact</button><button data-page="teams">👥 Teams</button>
+<button data-page="scorer">🏏 Live Scorer</button>
+<button data-page="tournaments">🏆 Tournaments</button>
+<button data-page="leaderboard">📈 Leaderboard</button>
 </nav>
 <main>
 <section id="dashboard" class="page active">
@@ -277,6 +280,99 @@ a {
 </div>
 <div class="card"><h2>Find Cricket Academies</h2><a href="https://www.google.com/maps/search/cricket+academies+near+me/" target="_blank" rel="noopener">Explore academies on Google Maps ↗</a></div>
 </section>
+  <section id="teams" class="page">
+<h2>👥 Team Manager</h2>
+
+<div class="card">
+<label>Team Name</label>
+<input id="teamName" placeholder="Enter team name">
+
+<label>Captain Name</label>
+<input id="teamCaptain" placeholder="Enter captain name">
+
+<label>Squad Members (one name per line)</label>
+<textarea id="teamPlayers" placeholder="Player 1
+Player 2
+Player 3"></textarea>
+
+<button class="action" onclick="addTeam()">Create Team</button>
+</div>
+
+<div class="card">
+<h2>Your Teams</h2>
+<div id="teamList">No teams created yet.</div>
+</div>
+  </section><section id="scorer" class="page">
+<h2>🏏 Live Cricket Scorer</h2>
+
+<div class="card">
+<label>Batting Team</label>
+<input id="battingTeam" placeholder="Enter batting team">
+
+<label>Bowling Team</label>
+<input id="bowlingTeam" placeholder="Enter bowling team">
+
+<label>Overs</label>
+<input id="totalOvers" type="number" min="1" placeholder="Enter overs">
+
+<button class="action" onclick="startScoring()">Start Match</button>
+</div>
+
+<div class="card">
+<h2>Match Score</h2>
+<h1 id="liveScore">0/0</h1>
+<p>Overs: <span id="liveOvers">0.0</span></p>
+<button class="action" onclick="addRuns(1)">1 Run</button>
+<button class="action" onclick="addRuns(2)">2 Runs</button>
+<button class="action" onclick="addRuns(3)">3 Runs</button>
+<button class="action" onclick="addRuns(4)">4 Runs</button>
+<button class="action" onclick="addRuns(6)">6 Runs</button>
+<button class="action" onclick="addWicket()">Wicket</button>
+<button class="action" onclick="addBall()">Dot Ball</button>
+</div>
+  </section><section id="tournaments" class="page">
+<h2>🏆 Tournament Manager</h2>
+
+<div class="card">
+<label>Tournament Name</label>
+<input id="tournamentName" placeholder="Enter tournament name">
+
+<label>Format</label>
+<select id="tournamentFormat">
+<option value="T20">T20</option>
+<option value="ODI">ODI</option>
+<option value="Test">Test</option>
+</select>
+
+<label>Number of Teams</label>
+<input id="tournamentTeams" type="number" min="2" placeholder="Enter number of teams">
+
+<button class="action" onclick="addTournament()">Create Tournament</button>
+</div>
+
+<div class="card">
+<h2>Your Tournaments</h2>
+<div id="tournamentList">No tournaments created yet.</div>
+</div>
+  </section><section id="leaderboard" class="page">
+<h2>📈 Player Leaderboard</h2>
+
+<div class="card">
+<p>Compare players based on their recorded performances.</p>
+
+<label>Sort Players By</label>
+<select id="leaderboardSort" onchange="renderLeaderboard()">
+<option value="runs">Most Runs</option>
+<option value="wickets">Most Wickets</option>
+<option value="average">Best Batting Average</option>
+</select>
+</div>
+
+<div class="card">
+<h2>Rankings</h2>
+<div id="leaderboardList">No player statistics available yet.</div>
+</div>
+  </section>
 <div class="card"><h2>💾 Your Data</h2><p class="notice">Your profile and match records are saved in this browser on this device. Download a backup regularly.</p>
 <button class="action" onclick="exportData()">Download Backup</button><button class="action secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button>
 <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
