@@ -713,6 +713,16 @@ function renderLiveMatch(){
   if(!m){title.textContent="No match started";document.getElementById("livePlayerSelectors").textContent="Create a match to select players.";return;}
   const inn=currentInnings();title.textContent=m.title+" • "+m.format;
   document.getElementById("scorerTeams").textContent=m.teams.join(" vs ")+" • "+m.status.toUpperCase();
+  if(!m.squads||!inn.battingPlayers||!inn.batterStats){
+    document.getElementById("liveScore").textContent=inn.runs+"/"+inn.wickets;
+    document.getElementById("liveOvers").textContent=Math.floor(inn.balls/6)+"."+(inn.balls%6);
+    document.getElementById("liveInnings").textContent=(m.currentInnings+1)+" of 2";
+    document.getElementById("liveExtras").textContent=inn.extras||0;
+    document.getElementById("livePlayerSelectors").textContent="This match was created in the older scorer. Finish it or create a new match to use player names and individual scorecards.";
+    document.getElementById("liveChase").textContent="Older saved match • Current run rate: "+(inn.balls?(inn.runs/(inn.balls/6)).toFixed(2):"0.00");
+    document.getElementById("liveScorecard").textContent="Start a new match to use Playing XI, batter strike rates and bowler figures.";
+    return;
+  }
   document.getElementById("liveScore").textContent=inn.runs+"/"+inn.wickets;
   document.getElementById("liveOvers").textContent=Math.floor(inn.balls/6)+"."+(inn.balls%6);
   document.getElementById("liveInnings").textContent=(m.currentInnings+1)+" of 2";
