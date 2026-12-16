@@ -229,7 +229,7 @@ a {
 <section id="profile" class="page">
 <h2>👤 Player Profile</h2><p class="small">Create your personal cricket profile.</p>
 <div class="card">
-<label>Player Name</label><input id="pName" placeholder="Enter your name">
+<label>Profile Photo</label><input id="profilePhoto" type="file" accept="image/*"><p class="small">Saved on this device in this version.</p><label>Player Name</label><input id="pName" placeholder="Enter your name">
 <div class="row"><div><label>Age</label><input id="pAge" type="number" min="1" max="99"></div><div><label>Jersey Number</label><input id="pJersey" type="number" min="0"></div></div>
 <label>Player Role</label><select id="pRole"><option>All-rounder</option><option>Batter</option><option>Bowler</option><option>Wicketkeeper</option></select>
 <label>Batting Style</label><select id="pBat"><option>Right-hand bat</option><option>Left-hand bat</option></select>
@@ -465,11 +465,11 @@ document.addEventListener("click",function(event){
 function val(id){return document.getElementById(id).value.trim();}
 function num(id){const n=Number(document.getElementById(id).value);return Number.isFinite(n)?n:0;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function saveProfile(){
+async function saveProfile(){
  const name=val("pName"),age=num("pAge");
  if(!name){alert("Please enter the player name.");return;}
  if(age<1||age>99){alert("Please enter a valid age.");return;}
- data.profile={name,age,jersey:num("pJersey"),role:val("pRole"),bat:val("pBat"),bowl:val("pBowl")};
+ const previousPhoto=(data.profile&&data.profile.photo)||"";const photoFile=document.getElementById("profilePhoto")?.files?.[0];const photo=photoFile?await resizeAwardPhoto(photoFile):previousPhoto;data.profile={name,age,jersey:num("pJersey"),role:val("pRole"),bat:val("pBat"),bowl:val("pBowl"),photo};
  saveData();render();alert("Player profile saved!");
 }
 function fillProfile(){
@@ -512,10 +512,12 @@ function totals(){
  },{runs:0,balls:0,wickets:0,conceded:0,overs:0,highest:0});
 }
 function matchHTML(m){
- return `<div class="record"><strong>${esc(m.opponent)}</strong> <span class="small">${esc(m.date)}</span><br>
- ${m.runs} runs from ${m.balls} balls • ${m.wickets} wickets • ${m.overs} overs<br>
- <span class="small">${esc(m.season||"")}${m.notes?" • "+esc(m.notes):""}</span><br>
- <button class="action danger" onclick="deleteMatch(${Number(m.id)})">Delete</button></div>`;
+ const awards=m.awards||{},pom=awards.playerOfMatch;
+ const badge=pom?'<span style="float:right;background:#d4af37;color:#172033;padding:5px 9px;border-radius:14px;font-weight:700;font-size:12px">🏆 PLAYER OF THE MATCH</span>':'';
+ const photos=Object.entries(awards).map(([key,a])=>a&&a.photo?'<img src="'+a.photo+'" alt="'+esc(a.player)+'" style="width:58px;height:58px;object-fit:cover;border-radius:50%;margin:6px 8px 0 0">':'').join('');
+ const labels={playerOfMatch:'Player of the Match',bowlerOfMatch:'Bowler of the Match',fighterOfMatch:'Fighter of the Match'};
+ const names=Object.entries(awards).map(([key,a])=>a?'<div class="small"><strong>'+labels[key]+':</strong> '+esc(a.player)+'</div>':'').join('');
+ return '<div class="record">'+badge+'<strong>'+esc(m.opponent)+'</strong> <span class="small">'+esc(m.date)+'</span><br>'+m.runs+' runs from '+m.balls+' balls • '+m.wickets+' wickets • '+m.overs+' overs<br><span class="small">'+esc(m.season||'')+(m.notes?' • '+esc(m.notes):'')+'</span>'+(photos?'<div>'+photos+'</div>':'')+names+'<br><button class="action danger" onclick="deleteMatch('+Number(m.id)+')">Delete</button></div>';
 }
 function render(){
  const t=totals(),ms=data.matches,p=data.profile;
@@ -773,7 +775,7 @@ function awardStats(team,player){
   });
   return {runs,balls,wickets,batPct:teamRuns?Math.min(100,runs/teamRuns*100):0,bowlPct:opponentWickets?Math.min(100,wickets/opponentWickets*100):0};
 }
-async function saveMatchAwards(){
+async async function saveMatchAwards(){
   const m=data.liveMatch;if(!m||!m.squads)return;
   const awards=[["playerOfMatch","Player of the Match"],["bowlerOfMatch","Bowler of the Match"],["fighterOfMatch","Fighter of the Match"]];
   m.awards=m.awards||{};
@@ -789,7 +791,7 @@ async function saveMatchAwards(){
       m.awards[key]={team,player,photo,runs:stats.runs,balls:stats.balls,wickets:stats.wickets,
         battingContribution:stats.batPct,bowlingContribution:stats.bowlPct};
     }
-    m.awardsSaved=true;saveData();renderMatchAwards();alert("Match awards saved!");
+    m.awardsSaved=true;const historyRecord=data.matches.find(x=>String(x.id)===String(m.id));if(historyRecord){historyRecord.awards=JSON.parse(JSON.stringify(m.awards));historyRecord.awardsSaved=true;}saveData();render();renderMatchAwards();alert("Match awards saved to Match History!");
   }catch(error){alert(error.message||"Could not save the selected photo.");}
 }
 function renderSavedAwards(m){
