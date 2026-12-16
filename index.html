@@ -303,34 +303,57 @@ Player 3"></textarea>
 <div id="teamList">No teams created yet.</div>
 </div>
   </section><section id="scorer" class="page">
-<h2>🏏 Live Cricket Scorer</h2>
-
+<h2>🏏 Match Centre & Live Scorer</h2>
 <div class="card">
-<label>Batting Team</label>
-<input id="battingTeam" placeholder="Enter batting team">
-
-<label>Bowling Team</label>
-<input id="bowlingTeam" placeholder="Enter bowling team">
-
-<label>Overs</label>
-<input id="totalOvers" type="number" min="1" placeholder="Enter overs">
-
-<button class="action" onclick="startScoring()">Start Match</button>
+<h3>Create a Match</h3>
+<label>Match Name (optional)</label><input id="matchTitle" placeholder="e.g. Sunday League Final">
+<label>Team 1</label><input id="teamOne" placeholder="Enter first team">
+<label>Team 2</label><input id="teamTwo" placeholder="Enter second team">
+<div class="row">
+<div><label>Overs per innings</label><input id="matchOvers" type="number" min="1" max="100" value="20"></div>
+<div><label>Format</label><select id="matchFormat"><option>T20</option><option>ODI</option><option>Custom</option></select></div>
 </div>
-
+<label>Batting first</label><select id="firstBatting"><option value="one">Team 1</option><option value="two">Team 2</option></select>
+<button class="action" onclick="createLiveMatch()">Create Match & Start Scoring</button>
+<p class="notice">This version saves the match on this device. Online shared live scores need a connected online database.</p>
+</div>
 <div class="card">
-<h2>Match Score</h2>
-<h1 id="liveScore">0/0</h1>
-<p>Overs: <span id="liveOvers">0.0</span></p>
-<button class="action" onclick="addRuns(1)">1 Run</button>
-<button class="action" onclick="addRuns(2)">2 Runs</button>
-<button class="action" onclick="addRuns(3)">3 Runs</button>
-<button class="action" onclick="addRuns(4)">4 Runs</button>
-<button class="action" onclick="addRuns(6)">6 Runs</button>
-<button class="action" onclick="addWicket()">Wicket</button>
-<button class="action" onclick="addBall()">Dot Ball</button>
+<h3 id="scorerMatchTitle">No match started</h3>
+<p id="scorerTeams" class="small">Create a match above to begin.</p>
+<div class="grid">
+<div><div class="small">SCORE</div><div class="stat" id="liveScore">0/0</div></div>
+<div><div class="small">OVERS</div><div class="stat" id="liveOvers">0.0</div></div>
+<div><div class="small">INNINGS</div><div class="stat" id="liveInnings">—</div></div>
+<div><div class="small">EXTRAS</div><div class="stat" id="liveExtras">0</div></div>
 </div>
-  </section><section id="tournaments" class="page">
+<p id="liveChase" class="notice">Start a match to see the score.</p>
+<h3>Record the ball</h3>
+<div class="row">
+<button class="action" onclick="scoreBall(0)">0</button>
+<button class="action" onclick="scoreBall(1)">1</button>
+<button class="action" onclick="scoreBall(2)">2</button>
+<button class="action" onclick="scoreBall(3)">3</button>
+<button class="action" onclick="scoreBall(4)">4</button>
+<button class="action" onclick="scoreBall(6)">6</button>
+</div>
+<h3>Extras & wicket</h3>
+<div class="row">
+<button class="action secondary" onclick="scoreExtra('wide')">Wide (+1)</button>
+<button class="action secondary" onclick="scoreExtra('noball')">No-ball (+1)</button>
+<button class="action secondary" onclick="scoreExtra('bye')">Bye (+1)</button>
+<button class="action secondary" onclick="scoreExtra('legbye')">Leg-bye (+1)</button>
+<button class="action danger" onclick="scoreWicket()">Wicket</button>
+<button class="action secondary" onclick="undoBall()">Undo</button>
+</div>
+<div class="row">
+<button class="action" onclick="beginSecondInnings()">Start Second Innings</button>
+<button class="action secondary" onclick="finishLiveMatch()">Finish Match</button>
+</div>
+</div>
+<div class="card">
+<h3>Full Scorecard</h3><div id="liveScorecard" class="small">No scorecard yet.</div>
+</div>
+</section><section id="tournaments" class="page">
 <h2>🏆 Tournament Manager</h2>
 
 <div class="card">
@@ -570,53 +593,109 @@ function renderTournaments(){
     : "No tournaments created yet.";
 }
 
-// LIVE SCORER
-let live={runs:0,wickets:0,balls:0,totalOvers:0};
-
-function startScoring(){
-  const overs=Number(document.getElementById("totalOvers").value);
-  if(!overs||overs<1){alert("Enter valid overs");return;}
-
-  live={runs:0,wickets:0,balls:0,totalOvers:overs};
-  updateLiveScore();
+// MATCH CENTRE AND TWO-INNINGS SCORER
+function currentInnings(){
+  const m=data.liveMatch;
+  return m && m.innings ? m.innings[m.currentInnings] : null;
 }
-
-function addRuns(runs){
-  if(!live.totalOvers||live.balls>=live.totalOvers*6)return;
-  live.runs+=runs;
-  live.balls++;
-  updateLiveScore();
+function createLiveMatch(){
+  const one=document.getElementById("teamOne").value.trim();
+  const two=document.getElementById("teamTwo").value.trim();
+  const overs=Number(document.getElementById("matchOvers").value);
+  if(!one||!two||one.toLowerCase()===two.toLowerCase()){alert("Enter two different team names.");return;}
+  if(!Number.isInteger(overs)||overs<1||overs>100){alert("Enter a valid number of overs (1–100).");return;}
+  const first=document.getElementById("firstBatting").value;
+  const batting=first==="one"?one:two;
+  const bowling=first==="one"?two:one;
+  data.liveMatch={
+    id:Date.now(),title:document.getElementById("matchTitle").value.trim()||one+" vs "+two,
+    teams:[one,two],format:document.getElementById("matchFormat").value,oversPerInnings:overs,
+    currentInnings:0,status:"live",innings:[makeInnings(batting,bowling)]
+  };
+  saveData();renderLiveMatch();
 }
-
-function addWicket(){
-  if(!live.totalOvers||live.balls>=live.totalOvers*6)return;
-  live.wickets++;
-  live.balls++;
-  updateLiveScore();
+function makeInnings(batting,bowling){
+  return {batting,bowling,runs:0,wickets:0,balls:0,extras:0,complete:false,history:[]};
 }
-
-function addBall(){
-  if(!live.totalOvers||live.balls>=live.totalOvers*6)return;
-  live.balls++;
-  updateLiveScore();
+function legalBallLimit(){return data.liveMatch.oversPerInnings*6;}
+function recordBall(entry){
+  const inn=currentInnings(),m=data.liveMatch;
+  if(!inn||!m||m.status!=="live"||inn.complete)return;
+  inn.history.push({runs:inn.runs,wickets:inn.wickets,balls:inn.balls,extras:inn.extras});
+  inn.runs+=entry.runs||0;
+  inn.extras+=entry.extras||0;
+  if(entry.wicket)inn.wickets++;
+  if(entry.legal!==false)inn.balls++;
+  if(inn.balls>=legalBallLimit()||inn.wickets>=10)inn.complete=true;
+  if(m.currentInnings===1&&inn.runs>m.innings[0].runs) m.status="completed";
+  saveData();renderLiveMatch();
 }
-
-function updateLiveScore(){
-  document.getElementById("liveScore").textContent=
-    live.runs+"/"+live.wickets;
-
-  document.getElementById("liveOvers").textContent=
-    Math.floor(live.balls/6)+"."+(live.balls%6);
-
-  prepareNewData();
-  live.batting=document.getElementById("battingTeam").value;
-  live.bowling=document.getElementById("bowlingTeam").value;
-
-  if(data.innings.length===0)data.innings.push({});
-  data.innings[0]={...live};
-  saveData();
+function scoreBall(runs){recordBall({runs,legal:true});}
+function scoreExtra(type){
+  if(type==="wide")recordBall({runs:1,extras:1,legal:false});
+  else if(type==="noball")recordBall({runs:1,extras:1,legal:false});
+  else recordBall({runs:1,extras:1,legal:true});
 }
-
+function scoreWicket(){recordBall({wicket:true,legal:true});}
+function undoBall(){
+  const inn=currentInnings();if(!inn||!inn.history.length){alert("There is no ball to undo.");return;}
+  const previous=inn.history.pop();
+  inn.runs=previous.runs;inn.wickets=previous.wickets;inn.balls=previous.balls;inn.extras=previous.extras;
+  inn.complete=false;
+  if(data.liveMatch.currentInnings===1&&inn.runs<=data.liveMatch.innings[0].runs)data.liveMatch.status="live";
+  saveData();renderLiveMatch();
+}
+function beginSecondInnings(){
+  const m=data.liveMatch;if(!m){alert("Create a match first.");return;}
+  if(m.innings.length>1){alert("The second innings has already started.");return;}
+  const first=m.innings[0];
+  if(!first.complete&&!confirm("The first innings is not complete. Start the second innings anyway?"))return;
+  m.innings.push(makeInnings(first.bowling,first.batting));
+  m.currentInnings=1;m.status="live";saveData();renderLiveMatch();
+}
+function finishLiveMatch(){
+  const m=data.liveMatch;if(!m){alert("No match to finish.");return;}
+  if(!confirm("Finish and save this match to Match History?"))return;
+  m.status="completed";
+  const a=m.innings[0]||{},b=m.innings[1]||{};
+  const battingFirst=m.teams.find(t=>t===a.batting)||m.teams[0];
+  const battingSecond=b.batting||m.teams.find(t=>t!==battingFirst);
+  const firstRuns=a.runs||0,secondRuns=b.runs||0;
+  const winner=secondRuns>firstRuns?battingSecond:(firstRuns>secondRuns?battingFirst:"Tie");
+  data.matches.push({
+    id:m.id,opponent:m.teams.join(" vs "),date:new Date().toISOString().slice(0,10),
+    runs:firstRuns+secondRuns,balls:(a.balls||0)+(b.balls||0),
+    wickets:(a.wickets||0)+(b.wickets||0),overs:0,conceded:0,season:m.format,
+    notes:"Innings 1: "+a.batting+" "+firstRuns+"/"+(a.wickets||0)+
+      "; Innings 2: "+(b.batting||"Not played")+" "+secondRuns+"/"+(b.wickets||0)+
+      "; Result: "+(winner==="Tie"?"Tie":winner+" won")
+  });
+  saveData();render();renderLiveMatch();alert("Match saved to Match History.");
+}
+function renderLiveMatch(){
+  const m=data.liveMatch;
+  const title=document.getElementById("scorerMatchTitle");
+  if(!m){title.textContent="No match started";return;}
+  const inn=currentInnings();
+  title.textContent=m.title+" • "+m.format;
+  document.getElementById("scorerTeams").textContent=m.teams.join(" vs ")+" • "+m.status.toUpperCase();
+  document.getElementById("liveScore").textContent=inn.runs+"/"+inn.wickets;
+  document.getElementById("liveOvers").textContent=Math.floor(inn.balls/6)+"."+(inn.balls%6);
+  document.getElementById("liveInnings").textContent=(m.currentInnings+1)+" of 2";
+  document.getElementById("liveExtras").textContent=inn.extras;
+  let chase="Batting: "+inn.batting+" • Bowling: "+inn.bowling;
+  if(m.currentInnings===1){
+    const target=m.innings[0].runs+1;
+    chase+=" • Target: "+target+" • Need "+Math.max(0,target-inn.runs)+" runs";
+  }
+  if(inn.complete)chase+=" • Innings complete";
+  if(m.status==="completed")chase+=" • Match completed";
+  document.getElementById("liveChase").textContent=chase;
+  document.getElementById("liveScorecard").innerHTML=m.innings.map((x,i)=>
+    "<div class='record'><strong>Innings "+(i+1)+": "+esc(x.batting)+"</strong><br>"+
+    x.runs+"/"+x.wickets+" in "+Math.floor(x.balls/6)+"."+(x.balls%6)+" overs • Extras: "+x.extras+
+    (x.complete?" • Completed":" • In progress")+"</div>").join("");
+}
 // LEADERBOARD
 function renderLeaderboard(){
   document.getElementById("leaderboardList").innerHTML=
@@ -649,6 +728,7 @@ render();
 renderTeams();
 renderTournaments();
 renderLeaderboard();
+renderLiveMatch();
 </script>
 </body>
   </html>
