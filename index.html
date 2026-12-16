@@ -206,7 +206,7 @@ a {
 <button data-page="achievements">🏆 Achievements</button>
 <button data-page="learning">🎯 Learning</button>
 <button data-page="trials">📍 Trials</button><button data-page="contact">✉️ Contact</button><button data-page="teams">👥 Teams</button>
-<button data-page="scorer">🏏 Live Scorer</button>
+<button data-page="scorer">🏏 Live Match System</button>
 <button data-page="tournaments">🏆 Tournaments</button>
 <button data-page="leaderboard">📈 Leaderboard</button>
 </nav>
@@ -223,6 +223,8 @@ a {
 <div class="card"><h2>Recent Matches</h2><div id="recent" class="empty">No matches added yet.</div></div>
 <button class="action" onclick="showPage('matches')">+ Add Match</button>
 <button class="action secondary" onclick="showPage('profile')">Edit Profile</button>
+<button class="action" onclick="showPage('scorer')">🏏 Open Live Match System</button>
+<button class="action secondary" onclick="showPage('contact')">✉️ Contact Us</button>
 </section>
 <section id="profile" class="page">
 <h2>👤 Player Profile</h2><p class="small">Create your personal cricket profile.</p>
@@ -400,7 +402,6 @@ Player 3"></textarea>
 <button class="action" onclick="exportData()">Download Backup</button><button class="action secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button>
 <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
 </div>
-</main>
   <section id="contact" class="page">
   <h2>✉️ Contact & Feedback</h2>
   <div class="card">
@@ -413,6 +414,7 @@ Player 3"></textarea>
     <a class="action" href="mailto:cricketcareertracker.contact@gmail.com">✉️ Email Us</a>
   </div>
 </section>
+</main>
 <footer>🏏 CRICKET CAREER TRACKER • Every great journey starts with one match.</footer>
 <script>
 "use strict";
