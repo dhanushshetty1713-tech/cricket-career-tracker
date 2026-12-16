@@ -196,7 +196,7 @@ a {
   }
 }#postMatchMenu .row{grid-template-columns:1fr 1fr}#postMatchMenu .row button{width:100%;min-height:58px;font-size:15px}
 @media(max-width:520px){#postMatchMenu .row{grid-template-columns:1fr}}
-</style>
+.post-match-tile{border:1px solid var(--gold);background:#0c1b30}.post-match-tile:hover{background:#193451}\n</style>
 </head>
 <body>
 <header><h1>🏏 CRICKET CAREER TRACKER</h1><p>Track your matches. Improve your game. Build your future.</p></header>
@@ -209,6 +209,7 @@ a {
 <button data-page="learning">🎯 Learning</button>
 <button data-page="trials">📍 Trials</button><button data-page="contact">✉️ Contact</button><button data-page="teams">👥 Teams</button>
 <button data-page="scorer">🏏 Live Match System</button>
+<button data-page="postmatches">📋 Post-Match</button>
 <button data-page="tournaments">🏆 Tournaments</button>
 <button data-page="leaderboard">📈 Leaderboard</button>
 </nav>
@@ -359,20 +360,8 @@ Player 3"></textarea>
 <button class="action secondary" onclick="finishLiveMatch()">Finish Match</button>
 </div>
 </div>
-<div class="card" id="postMatchMenu" style="display:none">
-<h3>🏁 Post-Match Centre</h3><p class="notice">Choose what you want to view.</p>
-<div class="row">
-<button class="action" onclick="showPostMatchSection('awards')">🏅 Match Awards</button>
-<button class="action secondary" onclick="showPostMatchSection('scorecard')">📋 Full Scorecard</button>
-</div>
-<div id="postMatchAwardsPanel" style="display:none;margin-top:16px">
-<div class="card" id="matchAwards"><h3>🏅 Match Awards</h3>
-<p class="notice">Both teams' players are available below. Choose Player of the Match, Bowler of the Match and Fighter of the Match.</p>
-<div id="matchAwardsContent"></div></div></div>
-<div id="postMatchScorecardPanel" style="display:none;margin-top:16px">
-<div class="card"><h3>📋 Full Match Scorecard</h3>
-<div id="liveScorecard" class="small">The complete scorecard will appear here after the match.</div></div></div></div>
-</section><section id="tournaments" class="page">
+<div class="card" id="postMatchShortcut" style="display:none"><strong>🏁 Match completed</strong><p class="notice">Your match report is ready.</p><button class="action" onclick="showPage('postmatches')">Open Post-Match Report</button></div>
+</section><section id="postmatches" class="page"><h2>📋 Post-Match Reports</h2><div class="card"><p class="notice">Each completed match appears as a small box. Tap it to open the full report.</p><div id="postMatchList"></div></div><div class="card" id="postMatchDetail" style="display:none"><button class="action secondary" onclick="closePostMatchDetail()">← Back to completed matches</button><div id="postMatchDetailContent"></div></div></section><section id="tournaments" class="page">
 <h2>🏆 Tournament Manager</h2>
 
 <div class="card">
@@ -462,7 +451,7 @@ function showPage(id){
  if(!target || !target.classList.contains("page")) return;
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p===target));
  document.querySelectorAll("nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- try{render();if(id==="scorer"){renderLiveMatch();}}catch(error){console.error("Page refresh error:",error);}
+ try{render();if(id==="scorer"){renderLiveMatch();}if(id==="postmatches"){renderPostMatches();}}catch(error){console.error("Page refresh error:",error);}
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",function(event){
@@ -720,10 +709,11 @@ function finishLiveMatch(){
     data.matches.push({id:m.id,opponent:m.teams.join(" vs "),date:new Date().toISOString().slice(0,10),
       runs:(a.runs||0)+(b.runs||0),balls:(a.balls||0)+(b.balls||0),wickets:(a.wickets||0)+(b.wickets||0),
       overs:0,conceded:0,season:m.format,notes:"Innings 1: "+a.batting+" "+a.runs+"/"+a.wickets+
-        "; Innings 2: "+(b.batting||"Not played")+" "+(b.runs||0)+"/"+(b.wickets||0)+"; Result: "+(winner==="Tie"?"Tie":winner+" won")});
+        "; Innings 2: "+(b.batting||"Not played")+" "+(b.runs||0)+"/"+(b.wickets||0)+"; Result: "+(winner==="Tie"?"Tie":winner+" won"),
+      fullMatch:JSON.parse(JSON.stringify(m))});
     m.historySaved=true;
   }
-  saveData();render();renderLiveMatch();renderMatchAwards();alert("Match saved. Now choose the match award winners below.");
+  saveData();render();renderLiveMatch();renderPostMatches();alert("Match saved. Open the Post-Match Report box to view the full details.");
 }
 function awardPlayerOptions(){
   const m=data.liveMatch;if(!m||!m.squads)return "";
@@ -803,7 +793,7 @@ async function saveMatchAwards(){
       m.awards[key]={team,player,photo,runs:stats.runs,balls:stats.balls,wickets:stats.wickets,
         battingContribution:stats.batPct,bowlingContribution:stats.bowlPct};
     }
-    m.awardsSaved=true;const historyRecord=data.matches.find(x=>String(x.id)===String(m.id));if(historyRecord){historyRecord.awards=JSON.parse(JSON.stringify(m.awards));historyRecord.awardsSaved=true;}saveData();render();renderMatchAwards();alert("Match awards saved to Match History!");
+    m.awardsSaved=true;const historyRecord=data.matches.find(x=>String(x.id)===String(m.id));if(historyRecord){historyRecord.awards=JSON.parse(JSON.stringify(m.awards));historyRecord.awardsSaved=true;if(historyRecord.fullMatch){historyRecord.fullMatch.awards=JSON.parse(JSON.stringify(m.awards));historyRecord.fullMatch.awardsSaved=true;}}saveData();render();renderMatchAwards();alert("Match awards saved to Match History!");
   }catch(error){alert(error.message||"Could not save the selected photo.");}
 }
 function renderSavedAwards(m){
@@ -816,9 +806,37 @@ function renderSavedAwards(m){
     '<br>Batting contribution to team runs: '+a.battingContribution.toFixed(1)+'%'+
     '<br>Share of team wickets taken: '+a.bowlingContribution.toFixed(1)+'%</div>').join("");
 }
+let selectedPostMatchId=null;
+function renderPostMatches(){
+ const host=document.getElementById("postMatchList");if(!host)return;
+ const list=(data.matches||[]).filter(x=>x.fullMatch&&x.fullMatch.status==="completed").slice().reverse();
+ host.innerHTML=list.length?list.map(m=>'<button class="record post-match-tile" style="display:block;width:100%;text-align:left;color:white;cursor:pointer" onclick="openPostMatch('+Number(m.id)+')"><strong>'+esc(m.fullMatch.title||m.opponent)+'</strong><br>'+esc(m.opponent)+' • '+esc(m.date)+'<br><span class="small">'+esc(m.notes||"Completed match")+'</span><br><span class="small">Tap to view full report →</span></button>').join(""):'<div class="empty">No completed match reports yet. Finish a match in Live Match System to see it here.</div>';
+}
+function openPostMatch(id){
+ const r=(data.matches||[]).find(x=>String(x.id)===String(id));
+ if(!r||!r.fullMatch){alert("This older match has no saved full scorecard. New matches will show full reports.");return;}
+ selectedPostMatchId=id;document.getElementById("postMatchDetail").style.display="block";
+ document.getElementById("postMatchDetailContent").innerHTML=buildPostMatchDetail(r);
+ document.getElementById("postMatchDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closePostMatchDetail(){selectedPostMatchId=null;document.getElementById("postMatchDetail").style.display="none";document.getElementById("postMatchDetailContent").innerHTML="";}
+function buildPostMatchDetail(r){
+ const m=r.fullMatch,a=m.innings[0]||{},b=m.innings[1]||{};
+ const winner=(b.runs||0)>(a.runs||0)?b.batting:((a.runs||0)>(b.runs||0)?a.batting:"Tie");
+ const innings=(m.innings||[]).map((x,i)=>{
+  const bat=Object.entries(x.batterStats||{}).map(([n,p])=>"<tr><td>"+esc(n)+"</td><td>"+p.runs+"</td><td>"+p.balls+"</td><td>"+(p.balls?(p.runs/p.balls*100).toFixed(2):"0.00")+"</td><td>"+p.fours+"</td><td>"+p.sixes+"</td><td>"+(p.out?"Out":"Not out")+"</td></tr>").join("");
+  const bowl=Object.entries(x.bowlerStats||{}).map(([n,p])=>"<tr><td>"+esc(n)+"</td><td>"+p.overs+"</td><td>"+p.runs+"</td><td>"+p.wickets+"</td><td>"+(p.balls?(p.runs/(p.balls/6)).toFixed(2):"0.00")+"</td></tr>").join("");
+  return "<div class='record'><strong>"+esc(x.batting)+" "+x.runs+"/"+x.wickets+"</strong><br>Overs: "+Math.floor(x.balls/6)+"."+(x.balls%6)+" • Run rate: "+(x.balls?(x.runs/(x.balls/6)).toFixed(2):"0.00")+" • Extras: "+(x.extras||0)+"<h4>Batting</h4><div style='overflow-x:auto'><table><thead><tr><th>Player</th><th>R</th><th>B</th><th>SR</th><th>4s</th><th>6s</th><th>Status</th></tr></thead><tbody>"+bat+"</tbody></table></div><h4>Bowling</h4><div style='overflow-x:auto'><table><thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Economy</th></tr></thead><tbody>"+bowl+"</tbody></table></div></div>";
+ }).join("");
+ const teams=(m.squads||[]).map(t=>"<div class='record'><strong>"+esc(t.name)+" Playing XI</strong><br>"+t.xi.map(esc).join(", ")+"<br><strong>Substitutes:</strong> "+(t.subs.length?t.subs.map(esc).join(", "):"None")+"</div>").join("");
+ const labels={playerOfMatch:"Player of the Match",bowlerOfMatch:"Bowler of the Match",fighterOfMatch:"Fighter of the Match"};
+ const aw=r.awards||m.awards||{};
+ const awards=Object.entries(aw).map(([k,v])=>"<div class='record'>"+(v.photo?"<img src='"+v.photo+"' style='width:76px;height:76px;object-fit:cover;border-radius:50%'><br>":"")+"<strong>"+labels[k]+"</strong><br>"+esc(v.player)+" — "+esc(v.team)+"</div>").join("");
+ return "<h2>"+esc(m.title||r.opponent)+"</h2><p class='notice'>"+esc(r.date)+" • "+esc(m.format)+"</p><div class='record'><strong>"+esc(m.teams.join(" vs "))+"</strong><h3>"+(winner==="Tie"?"Match tied":esc(winner)+" won")+"</h3>"+m.innings.map(x=>esc(x.batting)+": "+x.runs+"/"+x.wickets+" ("+Math.floor(x.balls/6)+"."+(x.balls%6)+") • RR "+(x.balls?(x.runs/(x.balls/6)).toFixed(2):"0.00")).join("<br>")+"</div><h3>Match Awards</h3>"+(awards||"<p class='small'>Awards not selected yet.</p>")+"<h3>Full Scorecard</h3>"+innings+"<h3>Teams & Playing XI</h3>"+teams;
+}
 function renderLiveMatch(){
   const m=data.liveMatch,title=document.getElementById("scorerMatchTitle");
-  if(!m){title.textContent="No match started";document.getElementById("livePlayerSelectors").textContent="Create a match to select players.";document.getElementById("liveScorecard").textContent="Create a new match and add the playing XIs to see the player-by-player scorecard.";document.getElementById("postMatchMenu").style.display="none";return;}
+  if(!m){title.textContent="No match started";document.getElementById("livePlayerSelectors").textContent="Create a match to select players.";document.getElementById("liveScorecard").textContent="Create a new match and add the playing XIs to see the player-by-player scorecard.";document.getElementById("postMatchShortcut").style.display="none";return;}
   const inn=currentInnings();title.textContent=m.title+" • "+m.format;
   document.getElementById("scorerTeams").textContent=m.teams.join(" vs ")+" • "+m.status.toUpperCase();
   if(!m.squads||!inn.battingPlayers||!inn.batterStats){
@@ -829,7 +847,7 @@ function renderLiveMatch(){
     document.getElementById("livePlayerSelectors").textContent="This is an older saved match. Create a NEW match and enter both Playing XIs to activate player scorecards.";
     document.getElementById("liveChase").textContent="Older saved match • Current run rate: "+(inn.balls?(inn.runs/(inn.balls/6)).toFixed(2):"0.00");
     document.getElementById("liveScorecard").textContent="Player-by-player scorecards are available for matches created with the updated scorer.";
-    document.getElementById("matchAwards").style.display="none";return;
+    document.getElementById("postMatchShortcut").style.display="none";return;
   }
   document.getElementById("liveScore").textContent=inn.runs+"/"+inn.wickets;
   document.getElementById("liveOvers").textContent=Math.floor(inn.balls/6)+"."+(inn.balls%6);
@@ -862,8 +880,7 @@ function renderLiveMatch(){
   const winner=(second.runs||0)>(first.runs||0)?second.batting:((first.runs||0)>(second.runs||0)?first.batting:"Tie");
   const result=m.status==="completed"?(winner==="Tie"?"Match tied":winner+" won"):"Match in progress";
   document.getElementById("liveScorecard").innerHTML="<div class=record><strong>"+esc(m.teams.join(" vs "))+"</strong><br>"+result+"<br>"+m.innings.map(x=>esc(x.batting)+" "+x.runs+"/"+x.wickets+" ("+Math.floor(x.balls/6)+"."+(x.balls%6)+" overs), run rate "+(x.balls?(x.runs/(x.balls/6)).toFixed(2):"0.00")+", extras "+(x.extras||0)).join("<br>")+"</div>"+scorecard+squads;
-  document.getElementById("postMatchMenu").style.display=m.status==="completed"?"block":"none";
-  renderMatchAwards();
+  document.getElementById("postMatchShortcut").style.display=m.status==="completed"?"block":"none";
 }
 // LEADERBOARD
 function renderLeaderboard(){
