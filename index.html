@@ -406,10 +406,11 @@ Player 3"></textarea>
   <div class="card">
     <h2>We'd Love to Hear From You</h2>
     <p class="notice">Send us your suggestions, feedback or complaints.</p>
-    <a class="action" href="mailto:cricketcareertracker.contact@gmail.com">
-      Email Us
-    </a>
-    <p>Email: cricketcareertracker.contact@gmail.com</p>
+    <p><strong>Official Contact Email</strong></p>
+    <p style="font-size:17px;overflow-wrap:anywhere;margin:12px 0">
+      <a href="mailto:cricketcareertracker.contact@gmail.com" style="color:var(--gold);font-weight:bold;text-decoration:underline">cricketcareertracker.contact@gmail.com</a>
+    </p>
+    <a class="action" href="mailto:cricketcareertracker.contact@gmail.com">✉️ Email Us</a>
   </div>
 </section>
 <footer>🏏 CRICKET CAREER TRACKER • Every great journey starts with one match.</footer>
@@ -440,7 +441,7 @@ function saveData(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e)
 function showPage(id){
  const target=document.getElementById(id);
  if(!target || !target.classList.contains("page")) return;
- document.querySelectorAll("main .page").forEach(p=>p.classList.toggle("active",p===target));
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p===target));
  document.querySelectorAll("nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  try{render();}catch(error){console.error("Page refresh error:",error);}
  window.scrollTo({top:0,behavior:"smooth"});
