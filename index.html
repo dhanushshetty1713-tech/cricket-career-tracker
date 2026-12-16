@@ -833,7 +833,16 @@ function buildPostMatchDetail(r){
  const labels={playerOfMatch:"Player of the Match",bowlerOfMatch:"Bowler of the Match",fighterOfMatch:"Fighter of the Match"};
  const aw=r.awards||m.awards||{};
  const awards=Object.entries(aw).map(([k,v])=>"<div class='record'>"+(v.photo?"<img src='"+v.photo+"' style='width:76px;height:76px;object-fit:cover;border-radius:50%'><br>":"")+"<strong>"+labels[k]+"</strong><br>"+esc(v.player)+" — "+esc(v.team)+"</div>").join("");
- return "<h2>"+esc(m.title||r.opponent)+"</h2><p class='notice'>"+esc(r.date)+" • "+esc(m.format)+"</p><div class='record'><strong>"+esc(m.teams.join(" vs "))+"</strong><h3>"+(winner==="Tie"?"Match tied":esc(winner)+" won")+"</h3>"+m.innings.map(x=>esc(x.batting)+": "+x.runs+"/"+x.wickets+" ("+Math.floor(x.balls/6)+"."+(x.balls%6)+") • RR "+(x.balls?(x.runs/(x.balls/6)).toFixed(2):"0.00")).join("<br>")+"</div><h3>Match Awards</h3>"+(awards||"<p class='small'>Awards not selected yet.</p>")+"<h3>Full Scorecard</h3>"+innings+"<h3>Teams & Playing XI</h3>"+teams;
+ const keys=[["playerOfMatch","Player of the Match"],["bowlerOfMatch","Bowler of the Match"]];
+ const awardForm=keys.map(([key,label])=>{const saved=aw[key];const opts=(m.squads||[]).map(t=>"<optgroup label='"+esc(t.name)+"'>"+(t.xi||[]).map(p=>"<option value='"+encodeURIComponent(t.name)+"|"+encodeURIComponent(p)+"' "+(saved&&saved.player===p&&saved.team===t.name?"selected":"")+">"+esc(p)+"</option>").join("")+"</optgroup>").join("");return "<div class='record'><strong>"+label+"</strong><label>Select winner</label><select id='post-award-"+key+"'><option value=''>Choose a player</option>"+opts+"</select><label>Winner photo (optional)</label><input type='file' accept='image/*' id='post-photo-"+key+"'></div>";}).join("");
+ return "<h2>"+esc(m.title||r.opponent)+"</h2><p class='notice'>"+esc(r.date)+" • "+esc(m.format)+"</p><div class='record'><strong>"+esc(m.teams.join(" vs "))+"</strong><h3>"+(winner==="Tie"?"Match tied":esc(winner)+" won")+"</h3>"+m.innings.map(x=>esc(x.batting)+": "+x.runs+"/"+x.wickets+" ("+Math.floor(x.balls/6)+"."+(x.balls%6)+") • RR "+(x.balls?(x.runs/(x.balls/6)).toFixed(2):"0.00")).join("<br>")+"</div><h3>🏆 Match Awards</h3><p class='small'>Choose the winners and save them to this match report.</p>"+awardForm+"<button class='action' onclick='savePostMatchAwards("+Number(r.id)+")'>Save Match Awards</button><div>"+(awards||"<p class='small'>Awards not selected yet.</p>")+"</div><h3>Full Scorecard</h3>"+innings+"<h3>Teams & Playing XI</h3>"+teams;
+}
+async function savePostMatchAwards(id){
+ const r=(data.matches||[]).find(x=>String(x.id)===String(id));if(!r||!r.fullMatch){alert("Match report not found.");return;}
+ r.awards=r.awards||{};
+ try{for(const key of ["playerOfMatch","bowlerOfMatch"]){const el=document.getElementById("post-award-"+key),photoEl=document.getElementById("post-photo-"+key);if(!el)continue;const value=el.value;if(!value){delete r.awards[key];continue;}const parts=value.split("|"),team=decodeURIComponent(parts[0]),player=decodeURIComponent(parts[1]);let photo=(r.awards[key]&&r.awards[key].photo)||"";if(photoEl&&photoEl.files&&photoEl.files[0])photo=await resizeAwardPhoto(photoEl.files[0]);r.awards[key]={team,player,photo};}
+ r.fullMatch.awards=JSON.parse(JSON.stringify(r.awards));r.awardsSaved=true;r.fullMatch.awardsSaved=true;saveData();openPostMatch(id);alert("Match awards saved!");
+ }catch(e){alert(e.message||"Could not save awards.");}
 }
 function renderLiveMatch(){
   const m=data.liveMatch,title=document.getElementById("scorerMatchTitle");
