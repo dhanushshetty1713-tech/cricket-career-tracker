@@ -413,9 +413,6 @@ function loadData(){
     console.error("Load error",e);
   }
 }
- try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);data.profile=p.profile||{};data.matches=Array.isArray(p.matches)?p.matches:[];}}
- catch(e){console.error("Load error",e);}
-}
 function saveData(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert("Could not save data in this browser.");}}
 function showPage(id){
  const target=document.getElementById(id);if(!target)return;
@@ -643,22 +640,6 @@ function importData(event){
  };
  reader.readAsText(file);
 }
-function showPage(pageId) {
-  document.querySelectorAll("main .page").forEach(page => {
-    page.classList.toggle("active", page.id === pageId);
-  });
-
-  document.querySelectorAll("nav [data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === pageId);
-  });
-}
-
-document.querySelectorAll("nav [data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-  });
-});
-  
 loadData();
 render();
 renderTeams();
