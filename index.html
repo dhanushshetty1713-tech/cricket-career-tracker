@@ -194,7 +194,9 @@ a {
   button.action {
     max-width: 100%;
   }
-}</style>
+}#postMatchMenu .row{grid-template-columns:1fr 1fr}#postMatchMenu .row button{width:100%;min-height:58px;font-size:15px}
+@media(max-width:520px){#postMatchMenu .row{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header><h1>🏏 CRICKET CAREER TRACKER</h1><p>Track your matches. Improve your game. Build your future.</p></header>
@@ -357,14 +359,19 @@ Player 3"></textarea>
 <button class="action secondary" onclick="finishLiveMatch()">Finish Match</button>
 </div>
 </div>
-<div class="card">
-<h3>Full Player Scorecard</h3><div id="liveScorecard" class="small">Create a new match and add the playing XIs to see the player-by-player scorecard.</div>
+<div class="card" id="postMatchMenu" style="display:none">
+<h3>🏁 Post-Match Centre</h3><p class="notice">Choose what you want to view.</p>
+<div class="row">
+<button class="action" onclick="showPostMatchSection('awards')">🏅 Match Awards</button>
+<button class="action secondary" onclick="showPostMatchSection('scorecard')">📋 Full Scorecard</button>
 </div>
-<div class="card" id="matchAwards" style="display:none">
-<h3>🏅 Match Awards</h3>
-<p class="notice">Choose the award winners after the match. You can select a photo from your device for each winner.</p>
-<div id="matchAwardsContent"></div>
-</div>
+<div id="postMatchAwardsPanel" style="display:none;margin-top:16px">
+<div class="card" id="matchAwards"><h3>🏅 Match Awards</h3>
+<p class="notice">Both teams' players are available below. Choose Player of the Match, Bowler of the Match and Fighter of the Match.</p>
+<div id="matchAwardsContent"></div></div></div>
+<div id="postMatchScorecardPanel" style="display:none;margin-top:16px">
+<div class="card"><h3>📋 Full Match Scorecard</h3>
+<div id="liveScorecard" class="small">The complete scorecard will appear here after the match.</div></div></div></div>
 </section><section id="tournaments" class="page">
 <h2>🏆 Tournament Manager</h2>
 
@@ -720,7 +727,12 @@ function finishLiveMatch(){
 }
 function awardPlayerOptions(){
   const m=data.liveMatch;if(!m||!m.squads)return "";
-  return m.squads.flatMap(t=>t.xi.map(p=>'<option value="'+encodeURIComponent(t.name)+'|'+encodeURIComponent(p)+'">'+esc(p)+' — '+esc(t.name)+'</option>')).join("");
+  return m.squads.map(t=>'<optgroup label="'+esc(t.name)+'">'+t.xi.map(p=>'<option value="'+encodeURIComponent(t.name)+'|'+encodeURIComponent(p)+'">'+esc(p)+'</option>').join("")+'</optgroup>').join("");
+}
+function showPostMatchSection(which){
+  document.getElementById("postMatchAwardsPanel").style.display=which==="awards"?"block":"none";
+  document.getElementById("postMatchScorecardPanel").style.display=which==="scorecard"?"block":"none";
+  if(which==="awards")renderMatchAwards();
 }
 function renderMatchAwards(){
   const m=data.liveMatch,wrap=document.getElementById("matchAwards"),host=document.getElementById("matchAwardsContent");
@@ -775,7 +787,7 @@ function awardStats(team,player){
   });
   return {runs,balls,wickets,batPct:teamRuns?Math.min(100,runs/teamRuns*100):0,bowlPct:opponentWickets?Math.min(100,wickets/opponentWickets*100):0};
 }
-async async function saveMatchAwards(){
+async function saveMatchAwards(){
   const m=data.liveMatch;if(!m||!m.squads)return;
   const awards=[["playerOfMatch","Player of the Match"],["bowlerOfMatch","Bowler of the Match"],["fighterOfMatch","Fighter of the Match"]];
   m.awards=m.awards||{};
@@ -806,7 +818,7 @@ function renderSavedAwards(m){
 }
 function renderLiveMatch(){
   const m=data.liveMatch,title=document.getElementById("scorerMatchTitle");
-  if(!m){title.textContent="No match started";document.getElementById("livePlayerSelectors").textContent="Create a match to select players.";document.getElementById("liveScorecard").textContent="Create a new match and add the playing XIs to see the player-by-player scorecard.";document.getElementById("matchAwards").style.display="none";return;}
+  if(!m){title.textContent="No match started";document.getElementById("livePlayerSelectors").textContent="Create a match to select players.";document.getElementById("liveScorecard").textContent="Create a new match and add the playing XIs to see the player-by-player scorecard.";document.getElementById("postMatchMenu").style.display="none";return;}
   const inn=currentInnings();title.textContent=m.title+" • "+m.format;
   document.getElementById("scorerTeams").textContent=m.teams.join(" vs ")+" • "+m.status.toUpperCase();
   if(!m.squads||!inn.battingPlayers||!inn.batterStats){
@@ -846,7 +858,11 @@ function renderLiveMatch(){
       "<h4>Bowling</h4><div style='overflow-x:auto'><table><thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Economy</th></tr></thead><tbody>"+bowlRows+"</tbody></table></div></div>";
   }).join("");
   const squads=m.squads.map(t=>"<div class='record'><strong>"+esc(t.name)+" Playing XI</strong><br>"+t.xi.map(esc).join(", ")+"<br><strong>Substitutes:</strong> "+(t.subs.length?t.subs.map(esc).join(", "):"None listed")+"</div>").join("");
-  document.getElementById("liveScorecard").innerHTML=scorecard+squads;
+  const first=m.innings[0]||{},second=m.innings[1]||{};
+  const winner=(second.runs||0)>(first.runs||0)?second.batting:((first.runs||0)>(second.runs||0)?first.batting:"Tie");
+  const result=m.status==="completed"?(winner==="Tie"?"Match tied":winner+" won"):"Match in progress";
+  document.getElementById("liveScorecard").innerHTML="<div class=record><strong>"+esc(m.teams.join(" vs "))+"</strong><br>"+result+"<br>"+m.innings.map(x=>esc(x.batting)+" "+x.runs+"/"+x.wickets+" ("+Math.floor(x.balls/6)+"."+(x.balls%6)+" overs), run rate "+(x.balls?(x.runs/(x.balls/6)).toFixed(2):"0.00")+", extras "+(x.extras||0)).join("<br>")+"</div>"+scorecard+squads;
+  document.getElementById("postMatchMenu").style.display=m.status==="completed"?"block":"none";
   renderMatchAwards();
 }
 // LEADERBOARD
