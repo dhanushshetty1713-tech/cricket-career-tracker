@@ -7,7 +7,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-F9N37PNZNY');
-}</script>
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cricket Career Tracker</title>
@@ -415,13 +415,17 @@ function loadData(){
 }
 function saveData(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert("Could not save data in this browser.");}}
 function showPage(id){
- const target=document.getElementById(id);if(!target)return;
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- target.classList.add("active");
+ const target=document.getElementById(id);
+ if(!target || !target.classList.contains("page")) return;
+ document.querySelectorAll("main .page").forEach(p=>p.classList.toggle("active",p===target));
  document.querySelectorAll("nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- window.scrollTo({top:0,behavior:"smooth"});render();
+ try{render();}catch(error){console.error("Page refresh error:",error);}
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-document.querySelectorAll("nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.addEventListener("click",function(event){
+ const button=event.target.closest("nav button[data-page]");
+ if(button){event.preventDefault();showPage(button.dataset.page);}
+});
 function val(id){return document.getElementById(id).value.trim();}
 function num(id){const n=Number(document.getElementById(id).value);return Number.isFinite(n)?n:0;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
