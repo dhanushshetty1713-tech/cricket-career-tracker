@@ -196,7 +196,155 @@ a {
   }
 }#postMatchMenu .row{grid-template-columns:1fr 1fr}#postMatchMenu .row button{width:100%;min-height:58px;font-size:15px}
 @media(max-width:520px){#postMatchMenu .row{grid-template-columns:1fr}}
-.post-match-tile{border:1px solid var(--gold);background:#0c1b30}.post-match-tile:hover{background:#193451}\n</style>
+.post-match-tile{border:1px solid var(--gold);background:#0c1b30}.post-match-tile:hover{background:#193451}\n
+/* CRICKET CAREER TRACKER — PREMIUM MATCH-CENTRE UI */
+:root{
+  --bg:#071321;
+  --panel:#10243a;
+  --gold:#efbd50;
+  --muted:#aebed0;
+  --line:#29435e;
+  --surface:#0b1b2d;
+  --gold-soft:#ffe3a0;
+}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  color:#f6f8fc;
+  background:
+    radial-gradient(ellipse at 12% -10%,rgba(239,189,80,.12),transparent 34%),
+    radial-gradient(ellipse at 100% 20%,rgba(44,100,145,.18),transparent 32%),
+    #071321;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  letter-spacing:.01em;
+}
+header{
+  position:relative;
+  overflow:hidden;
+  padding:28px clamp(16px,4vw,42px);
+  background:linear-gradient(112deg,#0c2036 0%,#142f4b 58%,#0d2035 100%);
+  border-bottom:1px solid rgba(239,189,80,.65);
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+}
+header:after{
+  content:"";
+  position:absolute;right:-55px;top:-115px;width:270px;height:270px;
+  border:1px solid rgba(239,189,80,.17);border-radius:50%;
+  box-shadow:0 0 0 24px rgba(239,189,80,.035),0 0 0 52px rgba(239,189,80,.025);
+  pointer-events:none;
+}
+header h1{
+  position:relative;z-index:1;
+  font-size:clamp(21px,3.5vw,32px);
+  font-weight:850;letter-spacing:.075em;
+  color:#f4ca70;text-shadow:0 2px 16px rgba(239,189,80,.12);
+}
+header p{position:relative;z-index:1;color:#c4d1df;font-size:14px;letter-spacing:.025em}
+nav{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:8px;
+  padding:10px clamp(10px,3vw,28px);
+  background:rgba(6,17,30,.94);
+  border-bottom:1px solid rgba(125,155,184,.18);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  scrollbar-width:thin;
+}
+nav button{
+  flex:0 0 auto;white-space:nowrap;
+  padding:10px 15px;border:1px solid transparent;border-radius:999px;
+  background:transparent;color:#c6d2df;
+  font-size:13px;font-weight:700;letter-spacing:.01em;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+nav button:hover{background:#172d45;color:#fff;border-color:#36516d;transform:translateY(-1px)}
+nav button.active,nav button.active:hover{
+  color:#17243a;background:linear-gradient(135deg,#f6d27f,#e9b746);
+  border-color:#f6d27f;box-shadow:0 4px 15px rgba(239,189,80,.18);
+}
+main{width:min(1180px,100%);margin:0 auto;padding:28px clamp(12px,3vw,26px) 56px}
+.page{animation:pageEnter .22s ease both}
+@keyframes pageEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.page>h2{font-size:clamp(21px,3vw,27px);font-weight:800;letter-spacing:-.025em;margin:0 0 7px}
+.page>h2:after{content:"";display:block;width:44px;height:3px;margin-top:11px;border-radius:4px;background:linear-gradient(90deg,#f4c45e,transparent)}
+.card{
+  position:relative;
+  background:linear-gradient(145deg,rgba(20,43,67,.98),rgba(12,30,49,.98));
+  border:1px solid rgba(112,143,174,.24);
+  border-radius:17px;padding:clamp(16px,2.3vw,23px);
+  margin:15px 0;
+  box-shadow:0 10px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card h2,.card h3{font-weight:750;letter-spacing:-.015em}
+.grid{gap:14px}
+.grid>.card{margin:0}
+.stat{font-size:clamp(27px,4vw,37px);font-weight:850;letter-spacing:-.04em;color:#f5c65e;font-variant-numeric:tabular-nums}
+.small,.notice{color:#adbed0}
+.small{font-size:13px;line-height:1.55}
+.notice{font-size:13px;line-height:1.65}
+label{color:#d2deea;font-size:12px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;margin:14px 0 7px}
+input,select,textarea{
+  width:100%;min-height:45px;padding:12px 14px;
+  color:#f7f9fc;background:#08192b;
+  border:1px solid #34516f;border-radius:10px;
+  font:inherit;font-size:14px;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+input::placeholder,textarea::placeholder{color:#71869d}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:#edc15e;
+  box-shadow:0 0 0 3px rgba(239,189,80,.13);background:#0a1d31;
+}
+input[type=file]{padding:9px}
+button{font-family:inherit}
+button.action{
+  min-height:43px;padding:11px 18px;margin:10px 6px 0 0;
+  border:1px solid #f1c35f;border-radius:10px;
+  color:#17263a;background:linear-gradient(135deg,#f8d98d,#e9b746);
+  font-size:13px;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 5px 13px rgba(0,0,0,.16);
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+button.action:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+button.action:active{transform:translateY(0)}
+button.secondary{color:#e2ebf4;background:#203b58;border-color:#3b5875;box-shadow:none}
+button.danger{color:#fff;background:#913d49;border-color:#b75b65}
+button:focus-visible,a:focus-visible{outline:2px solid #f5cc70;outline-offset:3px}
+.row{gap:14px}
+.record{
+  background:linear-gradient(135deg,#0a1b2e,#102943);
+  border:1px solid rgba(112,143,174,.24);
+  border-radius:13px;padding:15px 16px;margin:11px 0;
+  line-height:1.7;overflow-wrap:anywhere;
+}
+.record strong{color:#f2c65e}
+.empty{color:#a9b9cb;text-align:center;padding:22px 14px;border:1px dashed #3b5570;border-radius:12px;background:rgba(7,20,34,.35)}
+a{color:#f4cb70;text-underline-offset:3px}
+a:hover{color:#ffe5a6}
+table{width:100%;border-collapse:collapse;min-width:520px;font-size:13px;font-variant-numeric:tabular-nums}
+th{padding:11px 10px;text-align:left;color:#f4cd78;background:#0a1a2c;border-bottom:1px solid #3a5571;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgba(116,145,172,.18);color:#e1e9f1}
+tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+footer{color:#8297ad;border-top:1px solid rgba(112,143,174,.16)}
+#postMatchMenu .row{grid-template-columns:1fr 1fr}
+#postMatchMenu .row button{width:100%;min-height:58px;font-size:14px}
+.post-match-tile{border:1px solid rgba(239,189,80,.7);background:linear-gradient(135deg,#102943,#0b1b2d)}
+.post-match-tile:hover{background:linear-gradient(135deg,#193a59,#10243a)}
+@media(max-width:600px){
+  header{padding:22px 16px}
+  nav{gap:6px;padding:9px 10px}
+  nav button{padding:9px 13px;font-size:12px}
+  main{padding:20px 12px 42px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:15px;border-radius:14px}
+  .row{grid-template-columns:1fr}
+  #postMatchMenu .row{grid-template-columns:1fr}
+  button.action{max-width:100%;min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 <header><h1>🏏 CRICKET CAREER TRACKER</h1><p>Track your matches. Improve your game. Build your future.</p></header>
